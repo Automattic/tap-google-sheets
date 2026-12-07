@@ -6,7 +6,7 @@ import sys
 import singer
 
 from tap_google_sheets.client import GoogleClient
-from tap_google_sheets.config import Config
+from tap_google_sheets.config import Config, validate_config
 from tap_google_sheets.discover import discover
 from tap_google_sheets.sync import sync
 
@@ -30,6 +30,7 @@ def do_discover(client: GoogleClient, config: Config):
 def main():
 
     parsed_args = singer.utils.parse_args(REQUIRED_CONFIG_KEYS)
+    validate_config(parsed_args.config)
 
     with GoogleClient(parsed_args.config['credentials_file']) as client:
 
