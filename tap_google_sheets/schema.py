@@ -23,6 +23,14 @@ def column_string(num):
     return string
 
 
+# Convert column letter to column index
+def column_number(letter):
+    num = 0
+    for char in letter:
+        num = num * 26 + ord(char) - 64
+    return num
+
+
 def pad_default_effective_values(headers, first_values):
     for i in range(len(headers) - len(first_values)):
         first_values.append(OrderedDict())
@@ -66,6 +74,8 @@ def get_sheet_schema_columns(sheet: dict, config: Config):
     prior_header = None
     i = 0
     skipped = 0
+    max_col_letter = config.get('max_col_letter')
+    max_col_index = column_number(max_col_letter) if max_col_letter else None
 
     # if no headers are present, log the message that sheet is skipped
     if not headers:
@@ -77,7 +87,7 @@ def get_sheet_schema_columns(sheet: dict, config: Config):
         # LOGGER.info('header = {}'.format(json.dumps(header, indent=2, sort_keys=True)))
         column_index = i + 1
         column_letter = column_string(column_index)
-        if config.get('max_col_letter') and column_letter > config.get('max_col_letter'):
+        if max_col_index and column_index > max_col_index:
             break
         header_value = header.get('formattedValue')
         if header_value:  # if the column is NOT to be skipped
